@@ -1,29 +1,36 @@
-# ชื่อ Workflow ที่แสดงบน GitHub Actions
 name: NDP CI-CD Pipeline
 
-# กำหนดเงื่อนไขการทำงาน
 on:
   push:
     branches:
       - feature/setup-cicd
 
-# กำหนด Job
+permissions:
+  contents: read
+
 jobs:
   test-workflow:
-
-    # เครื่องที่ใช้ประมวลผล
     runs-on: ubuntu-latest
 
     steps:
 
-      # Step 1: ดึง Source Code จาก GitHub
+      # Step 1: ดึง Source Code
       - name: Checkout source code
         uses: actions/checkout@v6
 
-      # Step 2: ทดสอบการทำงาน
-      - name: Test workflow
-        run: echo "CI/CD Workflow is working"
+      # Step 2: ติดตั้ง Databricks CLI
+      - name: Setup Databricks CLI
+        uses: databricks/setup-cli@main
 
-      # Step 3: ตรวจสอบไฟล์ใน Repository
-      - name: List project files
-        run: ls -la
+      # Step 3: ตรวจสอบ CLI Version
+      - name: Check CLI version
+        run: databricks --version
+
+      # Step 4: ทดสอบเชื่อมต่อ Databricks
+      - name: Test Databricks connection
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: |
+          databricks jobs list --limit 1 > /dev/null
+          echo "Databricks connection successful"
