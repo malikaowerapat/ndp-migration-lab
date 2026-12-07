@@ -1,0 +1,55 @@
+resources:
+  jobs:
+    customer_region_daily_job:
+
+      # ชื่อ Job ที่จะแสดงบน Databricks
+      name: "[${bundle.target}] CUSTOMER_REGION_DAILY_LAB"
+
+      description: "Customer region daily migration lab"
+
+      max_concurrent_runs: 1
+
+      # รับค่าตัวแปรจาก databricks.yml
+      parameters:
+        - name: env
+          default: "${var.env}"
+
+        - name: team_catalog
+          default: "${var.team_catalog}"
+
+      # กำหนดเวลารัน Job ทุกวัน 08:00
+      schedule:
+        quartz_cron_expression: "0 0 8 * * ?"
+        timezone_id: "Asia/Bangkok"
+        pause_status: ${var.schedule_pause_status}
+
+      tasks:
+
+        # Task 01: Read Source Data
+        - task_key: read_source
+          notebook_task:
+            notebook_path: ../../src/notebook/01_read_source.py
+            base_parameters:
+              env: "{{job.parameters.env}}"
+
+        # Task 02: Transform and Write
+        - task_key: write_summary
+          depends_on:
+            - task_key: read_source
+
+          notebook_task:
+            notebook_path: ../../src/notebook/02_write_summary.py
+            base_parameters:
+              env: "{{job.parameters.env}}"
+              team_catalog: "{{job.parameters.team_catalog}}"
+
+        # Task 03: Data Quality Validation
+        - task_key: validate_output
+          depends_on:
+            - task_key: write_summary
+
+          notebook_task:
+            notebook_path: ../../src/notebook/03_validate_output.py
+            base_parameters:
+              env: "{{job.parameters.env}}"
+              team_catalog: "{{job.parameters.team_catalog}}"
