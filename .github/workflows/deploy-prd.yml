@@ -34,3 +34,10 @@ jobs:
         run: |
           databricks jobs list --limit 1 > /dev/null
           echo "Databricks connection successful"
+
+      # Step 5: ตรวจสอบ Bundle Configuration
+      - name: Validate Databricks Bundle
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: databricks bundle validate -t stg    
