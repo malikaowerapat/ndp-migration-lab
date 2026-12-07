@@ -1,0 +1,52 @@
+# ชื่อของ Project หรือ Bundle
+bundle:
+  name: ndp-migration-lab
+
+# ระบุว่าจะอ่าน Job Configuration จากที่ไหน
+include:
+  - resources/jobs/*.job.yml
+
+# ไม่ต้อง Deploy เอกสารและ Code เก่า
+sync:
+  exclude:
+    - .legacy/**
+    - docs/**
+
+# ตัวแปรกลางของ Project
+variables:
+  env:
+    description: "Environment name"
+    default: stg
+
+  team_catalog:
+    description: "Target catalog"
+    default: ctl_bbpa_stg
+
+  schedule_pause_status:
+    description: "Job schedule status"
+    default: PAUSED
+
+# กำหนด Environment
+targets:
+
+  # Staging Environment
+  stg:
+    default: true
+    mode: development
+
+    variables:
+      env: stg
+      team_catalog: ctl_bbpa_stg
+      schedule_pause_status: PAUSED
+
+  # Production Environment
+  prd:
+    mode: production
+
+    git:
+      branch: main
+
+    variables:
+      env: prd
+      team_catalog: ctl_bbpa_prd
+      schedule_pause_status: PAUSED

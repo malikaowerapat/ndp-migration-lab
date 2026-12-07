@@ -1,0 +1,19 @@
+# Databricks local configuration and state
+.databricks/
+.databrickscfg
+
+# Credentials and environment variables
+.env
+.env.*
+*.pem
+
+# Python temporary files
+__pycache__/
+*.pyc
+.venv/
+
+# VS Code local settings
+.vscode/
+
+# Notebook temporary files
+.ipynb_checkpoints/
