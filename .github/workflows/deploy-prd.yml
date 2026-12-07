@@ -1,0 +1,29 @@
+# ชื่อ Workflow ที่แสดงบน GitHub Actions
+name: NDP CI-CD Pipeline
+
+# กำหนดเงื่อนไขการทำงาน
+on:
+  push:
+    branches:
+      - feature/setup-cicd
+
+# กำหนด Job
+jobs:
+  test-workflow:
+
+    # เครื่องที่ใช้ประมวลผล
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Step 1: ดึง Source Code จาก GitHub
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      # Step 2: ทดสอบการทำงาน
+      - name: Test workflow
+        run: echo "CI/CD Workflow is working"
+
+      # Step 3: ตรวจสอบไฟล์ใน Repository
+      - name: List project files
+        run: ls -la
